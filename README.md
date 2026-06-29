@@ -45,10 +45,8 @@ Fork 本仓库：将代码克隆到你自己的 GitHub 账号下。
 如果您觉得这个镜像站对您有帮助，欢迎请作者喝杯咖啡，这将激励我更好地维护这个项目。
 
 支付宝收款码
+<img width="1080" height="1620" alt="qr" src="https://github.com/user-attachments/assets/771e615c-9bde-4f2c-a8df-e9035932ff19" />
 
-
-
-(请将您的收款码保存为 qr.jpg 并放入根目录)
 
 📝 开源许可
 
