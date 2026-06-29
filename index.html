@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mineradio Releases 加速下载</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  
+  <style>
+    /* 动态渐变背景，作为毛玻璃的底色 */
+    body {
+      background: radial-gradient(circle at 50% 0%, #334155, #0f172a 70%);
+      min-height: 100vh;
+      color: #f8fafc;
+    }
+    
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* 毛玻璃核心类 */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-top: 1px solid rgba(255, 255, 255, 0.3);
+      border-left: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    /* 优化 Markdown 渲染出来的排版样式 */
+    .markdown-content h1, .markdown-content h2, .markdown-content h3 {
+      font-weight: 600; margin-top: 1rem; margin-bottom: 0.5rem;
+    }
+    .markdown-content ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 1rem; }
+    .markdown-content p { margin-bottom: 0.75rem; opacity: 0.9; line-height: 1.6; }
+    .markdown-content a { color: #93c5fd; text-decoration: underline; }
+    .markdown-content code { 
+      background: rgba(0,0,0,0.2); 
+      padding: 0.2rem 0.4rem; 
+      border-radius: 4px; 
+      font-family: monospace; 
+    }
+  </style>
+</head>
+<body class="p-4 md:p-8 antialiased flex flex-col min-h-screen">
+
+  <div class="max-w-4xl mx-auto w-full flex-grow">
+    <!-- 头部信息 -->
+    <header class="glass-card rounded-2xl p-6 md:p-10 mb-8 text-center">
+      <h1 class="text-3xl md:text-5xl font-bold mb-4 tracking-tight">Mineradio 镜像下载</h1>
+      <p class="text-lg opacity-80 mb-2">自动同步官方 Releases，解决国内下载慢、易中断的问题。</p>
+      <p class="text-sm opacity-60">数据源: XxHuberrr/Mineradio | 代理节点: xiaoshui</p>
+    </header>
+
+    <!-- Loading 状态 -->
+    <div id="loading" class="text-center py-10">
+      <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+      <p class="mt-4 opacity-80">正在同步 GitHub 最新数据...</p>
+    </div>
+
+    <!-- Release 列表容器 -->
+    <div id="releases-container" class="space-y-6 mb-12"></div>
+    
+    <!-- 为爱发电 (赞助收款码) 区域 -->
+    <div class="glass-card rounded-2xl p-8 mb-8 text-center flex flex-col items-center justify-center">
+      <h3 class="text-2xl font-bold mb-2 flex items-center justify-center gap-2">
+        <span>⚡</span> 为爱发电
+      </h3>
+      <p class="text-sm opacity-70 mb-6">如果你觉得这个公益镜像站对你有帮助，欢迎请作者喝杯咖啡 ☕️</p>
+      
+      <!-- 二维码图片容器 -->
+      <div class="relative group cursor-pointer inline-block">
+        <!-- 注意：将这里的 src 替换为你自己的收款码图片路径或链接 -->
+        <!-- 如果图片放在同一个文件夹，可以直接写 src="qr.jpg" -->
+        <img id="donate-qrcode" 
+             src="qr.jpg" 
+             alt="支付宝收款码" 
+             class="w-48 h-48 md:w-56 md:h-56 rounded-xl object-cover border border-white/20 transition-transform duration-300 group-hover:scale-105 shadow-xl">
+        
+        <!-- 鼠标悬浮时的遮罩提示 -->
+        <div class="absolute inset-0 bg-black/50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl backdrop-blur-[2px]">
+          <span class="text-white font-medium text-lg">感谢支持 ❤️</span>
+          <span class="text-white/80 text-sm mt-1">支付宝扫一扫</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="text-center pb-8 opacity-60 text-sm flex flex-col items-center gap-2">
+    <p>&copy; 2026 Mineradio 镜像加速服务. All rights reserved.</p>
+    <a href="https://github.com/jasonmarkppp/mineradio-distribute" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 hover:text-white transition-colors">
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path>
+      </svg>
+      jasonmarkppp/mineradio-distribute
+    </a>
+  </footer>
+
+  <script>
+    // 目标仓库和加速节点前缀
+    const REPO = 'XxHuberrr/Mineradio';
+    const PROXY_PREFIX = 'https://proxy.xiaoshuiemail.space/'; 
+
+    async function fetchReleases() {
+      try {
+        // 使用你的代理节点请求 GitHub API 避免限流
+        // 直接把你的代理前缀拼接在 API 地址前面
+        const response = await fetch(`${PROXY_PREFIX}https://api.github.com/repos/${REPO}/releases`);
+        if (!response.ok) throw new Error('网络请求失败');
+        const releases = await response.json();
+        
+        document.getElementById('loading').style.display = 'none';
+        renderReleases(releases);
+      } catch (error) {
+        document.getElementById('loading').innerHTML = `
+          <div class="text-red-300 glass-card rounded-xl p-4 inline-block">
+            <p>获取数据失败。请检查网络，或触发了 GitHub API 的速率限制。</p>
+            <p class="text-sm mt-2 opacity-70">${error.message}</p>
+          </div>
+        `;
+      }
+    }
+
+    function renderReleases(releases) {
+      const container = document.getElementById('releases-container');
+      
+      releases.forEach((release, index) => {
+        const htmlBody = marked.parse(release.body || '暂无更新日志');
+        const publishDate = new Date(release.published_at).toLocaleDateString('zh-CN');
+        const isLatest = index === 0;
+
+        // 过滤并处理资源文件，替换为加速链接
+        const assetsHtml = release.assets.map(asset => {
+          const proxiedUrl = PROXY_PREFIX + asset.browser_download_url;
+          const sizeMB = (asset.size / (1024 * 1024)).toFixed(2);
+          
+          return `
+            <a href="${proxiedUrl}" target="_blank" rel="noopener noreferrer" 
+               class="flex items-center justify-between p-3 mt-2 bg-white/10 hover:bg-white/20 transition-colors rounded-lg border border-white/10 group">
+              <span class="font-medium truncate mr-4">${asset.name}</span>
+              <div class="flex items-center shrink-0">
+                <span class="text-sm opacity-70 mr-4 group-hover:opacity-100">${sizeMB} MB</span>
+                <span class="bg-blue-500 hover:bg-blue-400 text-white text-sm px-4 py-1.5 rounded-full transition-colors shadow-lg">
+                  下载
+                </span>
+              </div>
+            </a>
+          `;
+        }).join('');
+
+        const cardHtml = `
+          <div class="glass-card rounded-2xl p-6 md:p-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 border-b border-white/20 pb-4">
+              <div class="flex items-center gap-3 mb-2 md:mb-0">
+                <h2 class="text-2xl font-bold text-white">${release.name || release.tag_name}</h2>
+                ${isLatest ? '<span class="px-2 py-1 bg-green-500 text-white text-xs font-semibold rounded shadow-sm border border-green-400">Latest</span>' : ''}
+              </div>
+              <span class="text-sm opacity-70">${publishDate} 发布</span>
+            </div>
+            
+            <div class="markdown-content text-sm mb-6">
+              ${htmlBody}
+            </div>
+            
+            <div>
+              <h3 class="text-lg font-semibold mb-3">安装包下载 (已自动加速)</h3>
+              ${assetsHtml || '<p class="opacity-60 text-sm">该版本暂无上传资源文件。</p>'}
+            </div>
+          </div>
+        `;
+        
+        container.insertAdjacentHTML('beforeend', cardHtml);
+      });
+    }
+
+    // 初始化调用
+    fetchReleases();
+  </script>
+</body>
+</html>
